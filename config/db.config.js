@@ -1,4 +1,4 @@
-import mysql from 'mysql';
+import mysql from "mysql2";
 
 class DatabaseClass {
   constructor() {
@@ -22,7 +22,7 @@ class DatabaseClass {
       host: process.env.DB_HOST,
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
-      database: process.env.DB_NAME,
+      database: process.env.DB_NAME
     };
   }
 
@@ -34,7 +34,7 @@ class DatabaseClass {
     return new Promise((resolve, reject) => {
       this.getConnection().query(queryString, params, (error, result) => {
         if (error) {
-          console.log('Error while connecting to database', error);
+          console.log("Error while connecting to database", error);
           reject(error);
         }
         resolve(result);
