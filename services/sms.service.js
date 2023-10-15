@@ -1,0 +1,16 @@
+import crypto from "crypto";
+import twilio from "twilio";
+const accountSid = process.env.TWILIO_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+const twilio_number = process.env.TWILIO_PHONE_NUMBER;
+const client = twilio(accountSid, authToken);
+
+export function sendOtpCode(recipientPhoneNumber, otpCode) {
+  // const otpCode = crypto.randomInt(100000, 999999).toString();
+  client.messages.create({
+    body: `Your Criptyc OTP code is: ${otpCode}`,
+    from: `${twilio_number}`,
+    to: recipientPhoneNumber
+  });
+  return otpCode;
+}
