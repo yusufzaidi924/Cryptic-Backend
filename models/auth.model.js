@@ -1,5 +1,5 @@
 import { Database } from "../config/db.config.js";
-
+import { format } from 'date-fns';
 export class AuthModel {
   /**
    * @description
@@ -10,7 +10,13 @@ export class AuthModel {
    */
   static async createUser(username, password, phone, otp) {
     const query = "INSERT INTO users SET ?";
-    const params = { username, password, phone, otp };
+    // Get the current date
+    const currentDate = new Date();
+
+    // Format the date as "YYYY-MM-DD"
+    const created_at = format(currentDate, 'yyyy-MM-dd');
+    console.log(created_at);
+    const params = { username, password, phone, otp, created_at };
 
     const result = await Database.executeQuery(query, params);
 
