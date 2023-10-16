@@ -318,6 +318,8 @@ export class AuthController {
       selfie
     } = requestBody;
 
+    const status =1; // Submitted (pending)
+
     try {
       const updateResult = await AuthService.saveUserDetail(uid, {
         first_name,
@@ -332,7 +334,8 @@ export class AuthController {
         licenseNumber,
         frontID,
         backID,
-        selfie
+        selfie,
+        status
       });
 
       return sendResponse(

@@ -30,6 +30,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// Have Node serve the files for our built React app
+app.use(express.static(path.resolve(__dirname, './client/build')));
+
 // configure multer storage
 // const storage = multer.diskStorage({
 //   destination: function(req, file, cb) {
@@ -114,13 +118,18 @@ userRoutes(app);
 
 // define upload route
 
-app.all("*", (req, _, next) => {
-  next(
-    new AppError(
-      `Can't find ${req.method} ${req.originalUrl} on this server!`,
-      STATUS_CODES.NOT_FOUND
-    )
-  );
+// app.all("*", (req, _, next) => {
+//   next(
+//     new AppError(
+//       `Can't find ${req.method} ${req.originalUrl} on this server!`,
+//       STATUS_CODES.NOT_FOUND
+//     )
+//   );
+// });
+
+// All other GET requests not handled before will return our React app
+app.get('*', (req, res) => {
+  res.sendFile(path.resolve(__dirname, './client/build', 'index.html'));
 });
 
 // centralized error handling
