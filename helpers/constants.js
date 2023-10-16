@@ -59,6 +59,11 @@ export const blogCreationRequiredFields = {
 };
 
 // blog fields that can be updated
+export const userStatusUpdateFields = {
+  STATUS: "status"
+};
+
+// blog fields that can be updated
 export const possibleBlogUpdateFields = {
   TITLE: "title",
   DESCRIPTION: "description"

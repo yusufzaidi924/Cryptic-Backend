@@ -1,4 +1,4 @@
-import { Database } from '../config/db.config.js';
+import { Database } from "../config/db.config.js";
 
 export class UserModel {
   /**
@@ -7,11 +7,23 @@ export class UserModel {
    * @returns the array of blogs fetched from the database
    */
   static async getAllBlogs() {
-    const query = 'SELECT * FROM blogs';
+    const query = "SELECT * FROM blogs";
 
     const blogs = await Database.executeQuery(query);
 
     return blogs;
+  }
+  /**
+   * @description
+   * the following method fetches all blogs from the database
+   * @returns the array of blogs fetched from the database
+   */
+  static async getAllUsers() {
+    const query = "SELECT * FROM users";
+
+    const users = await Database.executeQuery(query);
+
+    return users;
   }
 
   /**
@@ -21,7 +33,7 @@ export class UserModel {
    * @returns the blog fetched from the database
    */
   static async getBlogById(blogId) {
-    const query = 'SELECT * FROM blogs WHERE id = ?';
+    const query = "SELECT * FROM blogs WHERE id = ?";
     const params = [blogId];
 
     const result = await Database.executeQuery(query, params);
@@ -38,7 +50,7 @@ export class UserModel {
    * @returns the result of an sql insertion operation
    */
   static async createBlog(title, description, userId) {
-    const query = 'INSERT INTO blogs SET ?';
+    const query = "INSERT INTO blogs SET ?";
     const params = { userId, title, description };
 
     const result = await Database.executeQuery(query, params);
@@ -54,16 +66,42 @@ export class UserModel {
    * @returns the blog updation result
    */
   static async updateBlog(targetObj, blogId) {
-    let query = 'UPDATE blogs SET updated_at = ?, ';
+    let query = "UPDATE blogs SET updated_at = ?, ";
     const currentTime = new Date();
     const params = [currentTime];
 
     Object.entries(targetObj).forEach(([key, value], index) => {
-      if (index === Object.keys(targetObj).length - 1) query += `${key} = '${value}' WHERE id = ?`;
+      if (index === Object.keys(targetObj).length - 1)
+        query += `${key} = '${value}' WHERE id = ?`;
       else query += `${key} = '${value}', `;
     });
 
     params.push(blogId);
+
+    const result = await Database.executeQuery(query, params);
+
+    return result;
+  }
+
+  /**
+   * @description
+   * the following method updates the blog corresponding to a particular id
+   * @param {object} targetObj the fields and their corresponding values of the blog to be updated
+   * @param {number} blogId the id of the blog
+   * @returns the blog updation result
+   */
+  static async updateStatus(targetObj, uid) {
+    let query = "UPDATE users SET updated_at = ?, ";
+    const currentTime = new Date();
+    const params = [currentTime];
+
+    Object.entries(targetObj).forEach(([key, value], index) => {
+      if (index === Object.keys(targetObj).length - 1)
+        query += `${key} = '${value}' WHERE id = ?`;
+      else query += `${key} = '${value}', `;
+    });
+
+    params.push(uid);
 
     const result = await Database.executeQuery(query, params);
 
@@ -77,7 +115,7 @@ export class UserModel {
    * @returns the blog deletion result
    */
   static async deleteBlog(blogId) {
-    const query = 'DELETE FROM blogs WHERE id = ?';
+    const query = "DELETE FROM blogs WHERE id = ?";
     const params = [blogId];
 
     const result = await Database.executeQuery(query, params);
@@ -93,10 +131,11 @@ export class UserModel {
    * @returns the user updation result
    */
   static async updateUser(targetObj, userId) {
-    let query = 'UPDATE users SET ';
+    let query = "UPDATE users SET ";
 
     Object.entries(targetObj).forEach(([key, value], index) => {
-      if (index === Object.keys(targetObj).length - 1) query += `${key} = '${value}' WHERE id = ?`;
+      if (index === Object.keys(targetObj).length - 1)
+        query += `${key} = '${value}' WHERE id = ?`;
       else query += `${key} = '${value}', `;
     });
 
@@ -114,7 +153,7 @@ export class UserModel {
    * @returns the user deletion result
    */
   static async deleteUser(userId) {
-    const query = 'DELETE FROM users WHERE id = ?';
+    const query = "DELETE FROM users WHERE id = ?";
     const params = [userId];
 
     const result = await Database.executeQuery(query, params);

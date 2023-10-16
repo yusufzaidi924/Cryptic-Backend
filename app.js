@@ -1,10 +1,13 @@
 import express from "express";
 import multer from "multer";
 import path from "path";
+import cors from "cors";
 import { fileURLToPath } from "url";
 import cookieParser from "cookie-parser";
 import {} from "dotenv/config.js";
 import { userRoutes } from "./routes/user.routes.js";
+// import { webRoutes } from "./routes/web.routes.js";
+
 import { STATUS_CODES } from "./helpers/constants.js";
 import { authRoutes } from "./routes/auth.routes.js";
 import { AppError, handleError } from "./helpers/error.js";
@@ -17,6 +20,10 @@ import {
 } from "./helpers/utils.js";
 
 const app = express();
+app.use(cors({
+  origin: 'http://localhost:3000' // Replace with the actual URL of your React application
+}));
+
 // Set the static path for the uploads directory
 const __filename = fileURLToPath(import.meta.url);
 
@@ -122,5 +129,5 @@ app.use((err, req, res, _) => {
 });
 
 // running the server
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3300;
 app.listen(PORT, () => console.log(`Server running at ${PORT}`));
