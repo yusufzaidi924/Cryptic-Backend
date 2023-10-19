@@ -1,38 +1,41 @@
-import express from "express";
-import multer from "multer";
-import path from "path";
-import cors from "cors";
-import { fileURLToPath } from "url";
-import cookieParser from "cookie-parser";
-import {} from "dotenv/config.js";
-import { userRoutes } from "./routes/user.routes.js";
+import express from 'express'
+import multer from 'multer'
+import path from 'path'
+import cors from 'cors'
+import { fileURLToPath } from 'url'
+import cookieParser from 'cookie-parser'
+import {} from 'dotenv/config.js'
+import { userRoutes } from './routes/user.routes.js'
 // import { webRoutes } from "./routes/web.routes.js";
 
-import { STATUS_CODES } from "./helpers/constants.js";
-import { authRoutes } from "./routes/auth.routes.js";
-import { AppError, handleError } from "./helpers/error.js";
+import { STATUS_CODES } from './helpers/constants.js'
+import { authRoutes } from './routes/auth.routes.js'
+import { AppError, handleError } from './helpers/error.js'
 
 import {
   isAvailable,
   saveCookie,
   sendResponse,
   validate
-} from "./helpers/utils.js";
+} from './helpers/utils.js'
+import { appRoutes } from './routes/app.routes.js'
 
-const app = express();
-app.use(cors({
-  origin: 'http://localhost:3000' // Replace with the actual URL of your React application
-}));
+const app = express()
+app.use(
+  cors({
+    origin: 'http://localhost:3000' // Replace with the actual URL of your React application
+  })
+)
 
 // Set the static path for the uploads directory
-const __filename = fileURLToPath(import.meta.url);
+const __filename = fileURLToPath(import.meta.url)
 
-const __dirname = path.dirname(__filename);
+const __dirname = path.dirname(__filename)
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
 
 // Have Node serve the files for our built React app
-app.use(express.static(path.resolve(__dirname, './client/build')));
+app.use(express.static(path.resolve(__dirname, './client/build')))
 
 // configure multer storage
 // const storage = multer.diskStorage({
@@ -48,18 +51,18 @@ app.use(express.static(path.resolve(__dirname, './client/build')));
 // const upload = multer({ storage: storage });
 
 var storage = multer.diskStorage({
-  destination: function(req, file, cb) {
+  destination: function (req, file, cb) {
     // Uploads is the Upload_folder_name
-    cb(null, "uploads");
+    cb(null, 'uploads')
   },
-  filename: function(req, file, cb) {
-    cb(null, file.fieldname + "-" + Date.now() + ".jpg");
+  filename: function (req, file, cb) {
+    cb(null, file.fieldname + '-' + Date.now() + '.jpg')
   }
-});
+})
 
 // Define the maximum size for uploading
 // picture i.e. 1 MB. it is optional
-const maxSize = 100 * 1000 * 1000;
+const maxSize = 100 * 1000 * 1000
 
 var upload = multer({
   storage: storage,
@@ -83,38 +86,39 @@ var upload = multer({
   // }
 
   // mypic is the name of file attribute
-}).single("file");
+}).single('file')
 
-app.route("/uploadFile").post(function(req, res, next) {
-  console.log("-------------- UPLOAD FILE -------------");
-  upload(req, res, function(err) {
-    console.log("---------- Upload Result ------------");
-    console.log(err);
+app.route('/uploadFile').post(function (req, res, next) {
+  console.log('-------------- UPLOAD FILE -------------')
+  upload(req, res, function (err) {
+    console.log('---------- Upload Result ------------')
+    console.log(err)
     if (err) {
       // ERROR occurred (here it can be occurred due
       // to uploading image of size greater than
       // 1MB or uploading different file type)
-      console.error(err);
-      res.send(err);
+      console.error(err)
+      res.send(err)
     } else {
-      console.log("------- SUCCESS UPLOAD FILE --------");
+      console.log('------- SUCCESS UPLOAD FILE --------')
       // SUCCESS, image successfully uploaded
-      const filePath = req.file.path; // Retrieve the file path
-      console.log(filePath);
-      return sendResponse(res, STATUS_CODES.OK, "Upload successfully", {
+      const filePath = req.file.path // Retrieve the file path
+      console.log(filePath)
+      return sendResponse(res, STATUS_CODES.OK, 'Upload successfully', {
         filePath: filePath
-      });
+      })
     }
-  });
-});
+  })
+})
 
 // middlewares
-app.use(express.json());
-app.use(cookieParser());
+app.use(express.json())
+app.use(cookieParser())
 
 // routes
-authRoutes(app);
-userRoutes(app);
+authRoutes(app)
+userRoutes(app)
+appRoutes(app)
 
 // define upload route
 
@@ -129,14 +133,14 @@ userRoutes(app);
 
 // All other GET requests not handled before will return our React app
 app.get('*', (req, res) => {
-  res.sendFile(path.resolve(__dirname, './client/build', 'index.html'));
-});
+  res.sendFile(path.resolve(__dirname, './client/build', 'index.html'))
+})
 
 // centralized error handling
 app.use((err, req, res, _) => {
-  handleError(err, req, res, _);
-});
+  handleError(err, req, res, _)
+})
 
 // running the server
-const PORT = process.env.PORT || 3300;
-app.listen(PORT, () => console.log(`Server running at ${PORT}`));
+const PORT = process.env.PORT || 3300
+app.listen(PORT, () => console.log(`Server running at ${PORT}`))
