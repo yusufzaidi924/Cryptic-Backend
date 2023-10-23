@@ -6,7 +6,8 @@ import {
   userLoginRequiredFields,
   resendCodeRequiredFields,
   verifyCodeRequiredFields,
-  saveAuthDetailRequiredFields
+  saveAuthDetailRequiredFields,
+  restoreAccountRequiredFields
 } from "../helpers/constants.js";
 import { AppError } from "../helpers/error.js";
 import crypto from "crypto";
@@ -150,7 +151,7 @@ export class AuthController {
         new AppError(
           error.message || "Internal Server Error",
           error.message === "Incorrect username" ||
-          error.message === "Incorrect password"
+            error.message === "Incorrect password"
             ? STATUS_CODES.BAD_REQUEST
             : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
           error.response || error
@@ -198,7 +199,7 @@ export class AuthController {
         new AppError(
           error.message || "Internal Server Error",
           error.message === "Incorrect username" ||
-          error.message === "Incorrect password"
+            error.message === "Incorrect password"
             ? STATUS_CODES.BAD_REQUEST
             : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
           error.response || error
@@ -244,7 +245,7 @@ export class AuthController {
         new AppError(
           error.message || "Internal Server Error",
           error.message === "Incorrect username" ||
-          error.message === "Incorrect password"
+            error.message === "Incorrect password"
             ? STATUS_CODES.BAD_REQUEST
             : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
           error.response || error
@@ -318,7 +319,7 @@ export class AuthController {
       selfie
     } = requestBody;
 
-    const status =1; // Submitted (pending)
+    const status = 1; // Submitted (pending)
 
     try {
       const updateResult = await AuthService.saveUserDetail(uid, {
@@ -355,6 +356,50 @@ export class AuthController {
             ? "Username already exists"
             : error.message || "Internal Server Error",
           error.code === dbErrorCodes.ER_DUP_ENTRY
+            ? STATUS_CODES.BAD_REQUEST
+            : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+  /**
+  * @Auth geniusdev0813@gmail.com
+  * @Date 2023.10.23
+  * @Desc restoreAccount
+  */
+  static async restoreAccount(req, res, next) {
+    const { body: requestBody } = req;
+    console.log("----------- RESTORE ACCOUNT CODE -----------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(restoreAccountRequiredFields)
+    );
+
+    if (!allFieldsArePresent)
+      return next(
+        new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
+      );
+
+    const { uid } = requestBody;
+
+    try {
+      const { user, token: token } = await AuthService.restoreAccount(uid);
+
+      // saveCookie(res, cookieAttributeForJwtToken, access_token);
+
+      return sendResponse(res, STATUS_CODES.OK, "User logged in successfully", {
+        user: user,
+        token
+      });
+    } catch (error) {
+      next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.message === "Incorrect username" ||
+            error.message === "Incorrect password"
             ? STATUS_CODES.BAD_REQUEST
             : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
           error.response || error
