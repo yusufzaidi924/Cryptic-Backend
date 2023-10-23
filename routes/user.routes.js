@@ -13,6 +13,13 @@ export const userRoutes = app => {
     // .put(AuthMiddlewares.checkAuth, UserController.updateUserStatus);
     .put(UserController.updateUserStatus);
 
+    
+  app
+    .route("/sendInviteSMS")
+    // .put(AuthMiddlewares.checkAuth, UserController.updateUserStatus);
+    .post(UserController.sendInviteSMS);
+
+    
   app
     .route("/blogs")
     .get(UserController.getAllBlogs)

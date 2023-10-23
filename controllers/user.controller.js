@@ -4,12 +4,14 @@ import {
   cookieAttributeForJwtToken,
   possibleBlogUpdateFields,
   userUpdateFields,
-  userStatusUpdateFields
+  userStatusUpdateFields,
+  sendInviteSMSRequiredFields
 } from "../helpers/constants.js";
 import { AppError } from "../helpers/error.js";
 import { isAvailable, sendResponse } from "../helpers/utils.js";
 import { AuthModel } from "../models/auth.model.js";
 import { UserModel } from "../models/user.model.js";
+import { sendInviteSMS } from "../services/sms.service.js";
 
 export class UserController {
   /**********************************
@@ -490,6 +492,47 @@ export class UserController {
         )
       );
     } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+  /****************************
+   * @Auth  geniusdev0813@gmail.com
+   * @Date  2023.10.19
+   * @Desc  sendInviteSMS
+   */
+  static async sendInviteSMS(req, res, next) {
+    const { body: requestBody } = req;
+
+    console.log("-------------- SEND INVITE SMS -------------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(sendInviteSMSRequiredFields)
+    );
+
+    if (!allFieldsArePresent) {
+      return next(
+        new AppError("Some fields are missing", STATUS_CODES.BAD_REQUEST)
+      );
+    }
+
+    const { phone, fromName, fromPhone } = requestBody;
+    try {
+      await sendInviteSMS(phone, fromName, fromPhone);
+      return sendResponse(
+        res,
+        STATUS_CODES.OK,
+        `Invite SMS is sent to ${phone} successfully`
+      );
+    } catch (error) {
+      console.error(error);
       return next(
         new AppError(
           error.message || "Internal Server Error",

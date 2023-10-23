@@ -20,8 +20,9 @@ import {
 } from '../helpers/utils.js'
 import { AuthService } from '../services/auth.service.js'
 import { sendOtpCode } from '../services/sms.service.js'
-import pkg from 'agora-token'
-const { RtcRole, RtcTokenBuilder } = pkg
+
+import pkg from 'agora-access-token';
+const {RtcTokenBuilder, RtcRole} = pkg;
 
 export class AppController {
   /*********************
@@ -45,15 +46,28 @@ export class AppController {
       )
     }
 
-    const { channelId, uid } = requestBody
+    const { channelId, uid, role } = requestBody
 
     const appId = process.env.AGORA_APPID
     const appCertificate = process.env.AGORA_CERTIFICATE
     const channelName = channelId
-    const userID = uid || 0
-    const role = RtcRole.PUBLISHER
+    // get role
+    let joinRole;
+    if (role === 'publisher') {
+      joinRole = RtcRole.PUBLISHER;
+    } else if (role === 'audience') {
+      joinRole = RtcRole.SUBSCRIBER
+    } else {
+      return next(
+        new AppError(
+          'Role is incorrect',
+          STATUS_CODES.INTERNAL_SERVER_ERROR,
+          ''
+        )
+      )
+    }
 
-    const expirationTimeInSeconds = 3600 * 2 // 1hour
+    const expirationTimeInSeconds = 3600 * 1 // 1hour
     const currentTimestamp = Math.floor(Date.now() / 1000)
     const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds
 
@@ -66,16 +80,18 @@ export class AppController {
         )
       )
     }
+    console.log(appId, appCertificate, channelName, uid, joinRole, privilegeExpiredTs);
 
     try {
       const _token = RtcTokenBuilder.buildTokenWithUid(
         appId,
         appCertificate,
         channelName,
-        userID,
-        role,
+        uid,
+        joinRole,
         privilegeExpiredTs
       )
+      console.log('👌👌👌 Token ------>', _token);
       return sendResponse(
         res,
         STATUS_CODES.SUCCESSFULLY_CREATED,
