@@ -14,12 +14,3 @@ export function sendOtpCode(recipientPhoneNumber, otpCode) {
   });
   return otpCode;
 }
-
-export function sendInviteSMS(recipientPhoneNumber, fromName, fromPhone) {
-  // const otpCode = crypto.randomInt(100000, 999999).toString();
-  client.messages.create({
-    body: `${fromName}(${fromPhone}) sent invitation to chat with you on our Criptacy. Please sign up into Criptacy and enjoy! Thank you.`,
-    from: `${twilio_number}`,
-    to: recipientPhoneNumber
-  });
-}

@@ -24,13 +24,6 @@ export const userAuthRequiredFields = {
   PHONE: 'phone'
 }
 
-// Send Invite SMS
-export const sendInviteSMSRequiredFields = {
-  PHONE: 'phone',
-  FROMNAME: 'fromName',
-  FROMPHONE: 'fromPhone'
-}
-
 export const saveAuthDetailRequiredFields = {
   UID: 'uid',
   FIRSTNAME: 'first_name',
@@ -84,9 +77,7 @@ export const userUpdateFields = {
 //////////////////////////////////////////// APP CONTROLLER //////////////////
 // the mandatory fields during user auth
 export const generateCallTokenFields = {
-  CHANNELID: 'channelId',
-  UID: 'uid',
-  ROLE: 'role'
+  CHANNELID: 'channelId'
 }
 
 // db error codes for error handling
