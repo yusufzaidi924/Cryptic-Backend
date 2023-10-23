@@ -23,5 +23,9 @@ export const authRoutes = app => {
     .route("/saveUserDetail")
     .post(AuthMiddlewares.isAuthenticated, AuthController.saveUserDetail);
 
+  app
+    .route("/restoreAccount")
+    .post(AuthMiddlewares.isAuthenticated, AuthController.restoreAccount);
+
   app.route("/logout").post(AuthController.logOutUser);
 };

@@ -53,6 +53,11 @@ export const resendCodeRequiredFields = {
   PHONE: 'phone'
 }
 
+// the mandatory fields during resend code
+export const restoreAccountRequiredFields = {
+  UID: 'uid'
+}
+
 export const verifyCodeRequiredFields = {
   OTP: 'otp',
   PHONE: 'phone'

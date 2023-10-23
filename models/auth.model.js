@@ -71,6 +71,23 @@ export class AuthModel {
     return result[0];
   }
 
+
+  /**
+   * @description
+   * the following method fetches a user corresponding to a particular user attribute
+   * @param {string} attribute the attribute for which the user is to be fetched
+   * @param {any} value the value of the attribute
+   * @returns the user, if exists
+   */
+  static async restoreAccount(uid) {
+    const query = `SELECT * FROM users WHERE id = ${uid}`;
+    const params = [];
+
+    const result = await Database.executeQuery(query, params);
+
+    return result[0];
+  }
+
   /**
    * @description
    * the following method fetches a user corresponding to a particular user attribute

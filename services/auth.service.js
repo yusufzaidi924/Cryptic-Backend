@@ -106,6 +106,28 @@ AuthService.verifyCode = async (phone, otp) => {
   throw Error("Incorrect username");
 };
 
+/**
+ * @description
+ * the service method to verify Code & log in an existing user
+ * @param {string} uid the uid of the user
+ * @returns the logged in user along with the access token
+ */
+AuthService.restoreAccount = async (uid) => {
+  const user = await AuthModel.restoreAccount(uid);
+
+  if (user) {
+    const jwtPayload = {
+      userId: user.id,
+      username: user.username
+    };
+
+    const token = getJwtToken(jwtPayload);
+
+    return { user, token };
+  }
+  throw Error("Incorrect username");
+};
+
 /******************************
  * Update User Detail
  */
