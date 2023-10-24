@@ -59,6 +59,29 @@ export class UserModel {
   }
 
   /**
+   * @Auth geniusdev0813@gmail.com
+   * @Date 2023.10.24
+   * @Desc Update BTC Wallet Address
+   */
+  static async updateBtcAddress(targetObj, userID) {
+    let query = "UPDATE users SET updated_at = ?, ";
+    const currentTime = new Date();
+    const params = [currentTime];
+
+    Object.entries(targetObj).forEach(([key, value], index) => {
+      if (index === Object.keys(targetObj).length - 1)
+        query += `${key} = '${value}' WHERE id = ?`;
+      else query += `${key} = '${value}', `;
+    });
+
+    params.push(userID);
+
+    const result = await Database.executeQuery(query, params);
+
+    return result;
+  }
+
+  /**
    * @description
    * the following method updates the blog corresponding to a particular id
    * @param {object} targetObj the fields and their corresponding values of the blog to be updated

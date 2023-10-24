@@ -5,7 +5,8 @@ import {
   possibleBlogUpdateFields,
   userUpdateFields,
   userStatusUpdateFields,
-  sendInviteSMSRequiredFields
+  sendInviteSMSRequiredFields,
+  btcAddressUpdateFields
 } from "../helpers/constants.js";
 import { AppError } from "../helpers/error.js";
 import { isAvailable, sendResponse } from "../helpers/utils.js";
@@ -154,6 +155,64 @@ export class UserController {
         `Blog with id ${blogId} fetched successfully`,
         blog
       );
+    } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+  /**
+   * @Auth  geniusdev0813
+   * @Date  2023.10.24
+   * @Desc  Update Wallet Address
+   */
+  static async updateBtcAddress(req, res, next) {
+    const { body: requestBody } = req;
+
+    const fieldsToBeUpdatedExist = isAvailable(
+      requestBody,
+      Object.values(btcAddressUpdateFields),
+      false
+    );
+
+    if (!fieldsToBeUpdatedExist)
+      return next(
+        new AppError(
+          "Fields to be updated does not exist",
+          STATUS_CODES.BAD_REQUEST
+        )
+      );
+
+    const userID = req.params.id;
+    try {
+      const addressUpdated = await UserModel.updateBtcAddress(requestBody, userID);
+
+      if (!addressUpdated)
+        return next(
+          new AppError(
+            `User with id ${userID} not found`,
+            STATUS_CODES.NOT_FOUND
+          )
+        );
+
+      if (addressUpdated.affectedRows)
+        return sendResponse(
+          res,
+          STATUS_CODES.OK,
+          `User with id ${userID} updated successfully`
+        );
+      return next(
+        new AppError(
+          `User with id ${userID} could not be updated`,
+          STATUS_CODES.BAD_REQUEST
+        )
+      );
+
     } catch (error) {
       return next(
         new AppError(

@@ -382,7 +382,6 @@ export class AuthController {
       return next(
         new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
       );
-
     const { uid } = requestBody;
 
     try {

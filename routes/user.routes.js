@@ -9,17 +9,24 @@ export const userRoutes = app => {
     .post(AuthMiddlewares.checkAuth, UserController.getAllUsers);
 
   app
+    .route("/updateBtcAddress/:id")
+    // .post(AuthMiddlewares.checkAuth, UserController.updateWalletAddress);
+    // .post(AuthMiddlewares.checkAuth, UserController.updateBtcAddress);
+    .post(UserController.updateBtcAddress);
+
+
+  app
     .route("/updateUserStatus/:id")
     // .put(AuthMiddlewares.checkAuth, UserController.updateUserStatus);
     .put(UserController.updateUserStatus);
 
-    
+
   app
     .route("/sendInviteSMS")
     // .put(AuthMiddlewares.checkAuth, UserController.updateUserStatus);
     .post(UserController.sendInviteSMS);
 
-    
+
   app
     .route("/blogs")
     .get(UserController.getAllBlogs)

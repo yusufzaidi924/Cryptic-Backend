@@ -86,6 +86,11 @@ export const userUpdateFields = {
   USERNAME: 'username'
 }
 
+// user fields that can be updated
+export const btcAddressUpdateFields = {
+  BTCADDRESS: 'btc_wallet'
+}
+
 //////////////////////////////////////////// APP CONTROLLER //////////////////
 // the mandatory fields during user auth
 export const generateCallTokenFields = {
