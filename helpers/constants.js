@@ -63,6 +63,20 @@ export const verifyCodeRequiredFields = {
   PHONE: 'phone'
 }
 
+export const recentSetUsersFields = {
+  UID: 'uid',
+  COUNT: 'count'
+}
+
+export const saveTransactionFields = {
+  TO_ID: 'to_id',
+  FROM_ID: 'from_id',
+  NOTE: 'note',
+  AMOUNT: 'amount',
+  SYMBOL: 'symbol',
+  TX: 'tx',
+}
+
 // the mandatory fields to create a blog for a user
 export const blogCreationRequiredFields = {
   USER_ID: 'userId',

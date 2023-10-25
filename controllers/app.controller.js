@@ -7,7 +7,9 @@ import {
   resendCodeRequiredFields,
   verifyCodeRequiredFields,
   saveAuthDetailRequiredFields,
-  generateCallTokenFields
+  generateCallTokenFields,
+  recentSetUsersFields,
+  saveTransactionFields
 } from '../helpers/constants.js'
 import { AppError } from '../helpers/error.js'
 import crypto from 'crypto'
@@ -22,7 +24,8 @@ import { AuthService } from '../services/auth.service.js'
 import { sendOtpCode } from '../services/sms.service.js'
 
 import pkg from 'agora-access-token';
-const {RtcTokenBuilder, RtcRole} = pkg;
+import { TransactionModel } from '../models/transaction.model.js'
+const { RtcTokenBuilder, RtcRole } = pkg;
 
 export class AppController {
   /*********************
@@ -30,7 +33,7 @@ export class AppController {
    * @Date: 2023.10.16
    * @Desc: Generate Argora Call Token
    */
-  static async generateCallToken (req, res, next) {
+  static async generateCallToken(req, res, next) {
     const { body: requestBody } = req
 
     console.log('-------------- GENERATE CALL TOKEN -------------')
@@ -108,6 +111,96 @@ export class AppController {
           ''
         )
       )
+    }
+  }
+
+  /*******************************
+ * @Auth: geniusdev0813@gmail.com
+ * @Date: 2023.10.24
+ * @Desc: Get Recent Transaction User
+ */
+  static async getRecentSentUsers(req, res, next) {
+    const { body: requestBody } = req;
+    console.log("----------- GET RECENT SENT USERS -----------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(recentSetUsersFields)
+    );
+
+    if (!allFieldsArePresent)
+      return next(
+        new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
+      );
+
+    const { uid, count } = requestBody;
+
+
+    try {
+      const users = await TransactionModel.getRecentSentUsers(uid, count);
+
+      // if (!users.length)
+      //   return next(new AppError("No users found", STATUS_CODES.NOT_FOUND));
+
+      return sendResponse(
+        res,
+        STATUS_CODES.OK,
+        "All users fetched successfully",
+        users
+      );
+    } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+
+  /*******************************
+ * @Auth: geniusdev0813@gmail.com
+ * @Date: 2023.10.24
+ * @Desc: Save Transaction
+ */
+  static async saveTransaction(req, res, next) {
+    const { body: requestBody } = req;
+    console.log("----------- GET RECENT SENT USERS -----------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(saveTransactionFields)
+    );
+
+    if (!allFieldsArePresent)
+      return next(
+        new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
+      );
+
+
+
+    try {
+      const users = await TransactionModel.saveTransaction(requestBody);
+
+      // if (!users.length)
+      //   return next(new AppError("No users found", STATUS_CODES.NOT_FOUND));
+
+      return sendResponse(
+        res,
+        STATUS_CODES.OK,
+        "Saved transaction successfully",
+        users
+      );
+    } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
     }
   }
 }

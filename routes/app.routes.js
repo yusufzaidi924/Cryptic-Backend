@@ -7,7 +7,18 @@ export const appRoutes = app => {
   app
     .route('/app/getCallToken')
     // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
-    .post(AppController.generateCallToken)
+    .post(AppController.generateCallToken);
+
+  app
+    .route('/app/getRecentSentUsers')
+    // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
+    .post(AppController.getRecentSentUsers);
+
+  app
+    .route('/app/saveTransaction')
+    // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
+    .post(AppController.saveTransaction);
+
 
   // app
   //   .route('/updateUserStatus/:id')
