@@ -1,3 +1,4 @@
+import { USER_STATUS } from "../helpers/constants.js";
 import {
   getJwtToken,
   getHashPassword,
@@ -69,6 +70,12 @@ AuthService.logInUser = async (phone, password) => {
     const authCheck = await verifyUserPassword(password, user.password);
 
     if (authCheck) {
+
+      if (user.status == USER_STATUS.DELETED) {
+        throw Error("This account was deleted");
+      } else if (user.status == USER_STATUS.SUSPENDED) {
+        throw Error("This account was suspended. Please contact administrator!");
+      }
       //   const jwtPayload = {
       //     userId: user.id,
       //     username: user.username
@@ -136,3 +143,36 @@ AuthService.saveUserDetail = async (uid, param) => {
 
   return user;
 };
+
+/*****************************
+ * Change Password
+ */
+AuthService.changePassword = async (uid, oldPass, newPass) => {
+  const user = await AuthModel.findUserByAttribute("id", uid);
+
+  if (user) {
+    const authCheck = await verifyUserPassword(oldPass, user.password);
+
+    if (authCheck) {
+
+      const hashPassword = await getHashPassword(newPass);
+
+      const param = {
+        password: hashPassword
+      }
+      const newUser = await AuthModel.updateUserDetail(uid, param);
+
+
+      //   const jwtPayload = {
+      //     userId: user.id,
+      //     username: user.username
+      //   };
+
+      //   const token = getJwtToken(jwtPayload);
+
+      return { newUser };
+    }
+    throw Error("Incorrect password");
+  }
+  throw Error("Incorrect Data. Please re-login!");
+}

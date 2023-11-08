@@ -9,7 +9,10 @@ import {
   saveAuthDetailRequiredFields,
   generateCallTokenFields,
   recentSetUsersFields,
-  saveTransactionFields
+  saveTransactionFields,
+  sendReferralCodeFields,
+  addNewCardFields,
+  addNewBankFields
 } from '../helpers/constants.js'
 import { AppError } from '../helpers/error.js'
 import crypto from 'crypto'
@@ -21,11 +24,13 @@ import {
   validate
 } from '../helpers/utils.js'
 import { AuthService } from '../services/auth.service.js'
-import { sendOtpCode } from '../services/sms.service.js'
+import { sendOtpCode, sendReferralCode } from '../services/sms.service.js'
 
 import pkg from 'agora-access-token';
 import { TransactionModel } from '../models/transaction.model.js'
-const { RtcTokenBuilder, RtcRole } = pkg;
+import { CardModel } from '../models/card.model.js'
+import { BankModel } from '../models/bank.model.js'
+const { RtcTokenBuilder, RtcRole, RtmTokenBuilder, RtmRole } = pkg;
 
 export class AppController {
   /*********************
@@ -49,12 +54,18 @@ export class AppController {
       )
     }
 
-    const { channelId, uid, role } = requestBody
+    const APP_ID = process.env.AGORA_APPID
+    const APP_CERTIFICATE = process.env.AGORA_CERTIFICATE
 
-    const appId = process.env.AGORA_APPID
-    const appCertificate = process.env.AGORA_CERTIFICATE
-    const channelName = channelId
-    // get role
+    // set response header
+    res.header('Access-Control-Allow-Origin', '*');
+
+    const { channelId, uid, role, tokentype } = requestBody
+
+
+    // get channel name
+    const channelName = channelId;
+    const intUID = parseInt(uid);
     let joinRole;
     if (role === 'publisher') {
       joinRole = RtcRole.PUBLISHER;
@@ -70,40 +81,40 @@ export class AppController {
       )
     }
 
+    // calculate privilege expire time
     const expirationTimeInSeconds = 3600 * 1 // 1hour
-    const currentTimestamp = Math.floor(Date.now() / 1000)
-    const privilegeExpiredTs = currentTimestamp + expirationTimeInSeconds
+    const currentTime = Math.floor(Date.now() / 1000);
+    const privilegeExpireTime = currentTime + expirationTimeInSeconds;
 
-    if (channelName === undefined || channelName === null) {
-      return next(
-        new AppError(
-          'Channel name is required',
-          STATUS_CODES.INTERNAL_SERVER_ERROR,
-          ''
-        )
-      )
-    }
-    console.log(appId, appCertificate, channelName, uid, joinRole, privilegeExpiredTs);
+    // build the token
+    let token;
 
     try {
-      const _token = RtcTokenBuilder.buildTokenWithUid(
-        appId,
-        appCertificate,
-        channelName,
-        uid,
-        joinRole,
-        privilegeExpiredTs
-      )
-      console.log('👌👌👌 Token ------>', _token);
+      if (tokentype === 'userAccount') {
+        token = RtcTokenBuilder.buildTokenWithAccount(APP_ID, APP_CERTIFICATE, channelName, intUID, joinRole, privilegeExpireTime);
+      } else if (tokentype === 'uid') {
+        token = RtcTokenBuilder.buildTokenWithUid(APP_ID, APP_CERTIFICATE, channelName, intUID, joinRole, privilegeExpireTime);
+      } else {
+        return next(
+          new AppError(
+            'token type is invalid',
+            STATUS_CODES.INTERNAL_SERVER_ERROR,
+            ''
+          )
+        )
+      }
+
+      console.log('👌👌👌 Token ------>', token);
       return sendResponse(
         res,
         STATUS_CODES.SUCCESSFULLY_CREATED,
         'Call token is generated successfully',
         {
-          token: _token
+          token: token
         }
       )
-    } catch (err) {
+
+    } catch (error) {
       return next(
         new AppError(
           'Could not generate token',
@@ -203,4 +214,155 @@ export class AppController {
       );
     }
   }
+
+  /*******************************
+  * @Auth: geniusdev0813@gmail.com
+  * @Date: 2023.11.1
+  * @Desc: Send Referral Code
+  */
+  static async sendReferralCode(req, res, next) {
+    const { body: requestBody } = req;
+    console.log("----------- SEND REFERRAL CODE -----------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(sendReferralCodeFields)
+    );
+
+    if (!allFieldsArePresent)
+      return next(
+        new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
+      );
+
+    const { phone, code, fromName, fromPhone } = requestBody;
+
+    try {
+      const users = sendReferralCode(phone, fromName, fromPhone, code);
+
+      // if (!users.length)
+      //   return next(new AppError("No users found", STATUS_CODES.NOT_FOUND));
+
+      return sendResponse(
+        res,
+        STATUS_CODES.OK,
+        "Sent referral code successfully",
+        users
+      );
+    } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+
+  /*******************************
+ * @Auth: geniusdev0813@gmail.com
+ * @Date: 2023.11.1
+ * @Desc: Add New Card
+ */
+  static async addNewCard(req, res, next) {
+    const { body: requestBody } = req;
+    console.log("----------- ADD NEW CARD -----------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(addNewCardFields)
+    );
+
+    if (!allFieldsArePresent)
+      return next(
+        new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
+      );
+
+
+
+    try {
+      const exist = await CardModel.checkCardExists(requestBody.userId, requestBody.card_number);
+      if (exist) {
+        return next(
+          new AppError("Card number is already exist!", STATUS_CODES.INTERNAL_SERVER_ERROR)
+        );
+      }
+      const card = await CardModel.addNewCard(requestBody);
+
+      // if (!users.length)
+      //   return next(new AppError("No users found", STATUS_CODES.NOT_FOUND));
+
+      return sendResponse(
+        res,
+        STATUS_CODES.OK,
+        "Saved bank successfully",
+        card
+      );
+    } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+
+
+
+  /*******************************
+ * @Auth: geniusdev0813@gmail.com
+ * @Date: 2023.11.1
+ * @Desc: Add New Bank
+ */
+  static async addNewBank(req, res, next) {
+    const { body: requestBody } = req;
+    console.log("----------- ADD NEW BANK -----------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(addNewBankFields)
+    );
+
+    if (!allFieldsArePresent)
+      return next(
+        new AppError("Some field is missing", STATUS_CODES.BAD_REQUEST)
+      );
+
+
+
+    try {
+      const exist = await BankModel.checkBankExists(requestBody.userId, requestBody.account_number);
+      if (exist) {
+        return next(
+          new AppError("Bank is already exist!", STATUS_CODES.INTERNAL_SERVER_ERROR)
+        );
+      }
+      const card = await BankModel.addNewBank(requestBody);
+
+      // if (!users.length)
+      //   return next(new AppError("No users found", STATUS_CODES.NOT_FOUND));
+
+      return sendResponse(
+        res,
+        STATUS_CODES.OK,
+        "Saved bank successfully",
+        card
+      );
+    } catch (error) {
+      return next(
+        new AppError(
+          error.message || "Internal Server Error",
+          error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+
+
 }

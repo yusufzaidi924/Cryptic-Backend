@@ -7,7 +7,9 @@ import {
   resendCodeRequiredFields,
   verifyCodeRequiredFields,
   saveAuthDetailRequiredFields,
-  restoreAccountRequiredFields
+  restoreAccountRequiredFields,
+  updateAuthRequiredFields,
+  updatePassRequiredFields
 } from "../helpers/constants.js";
 import { AppError } from "../helpers/error.js";
 import crypto from "crypto";
@@ -33,7 +35,7 @@ export class AuthController {
   static async signUpUser(req, res, next) {
     const { body: requestBody } = req;
 
-    console.log("-------------- SIGN UP -------------");
+    console.log("------------- SIGN UP -------------");
     console.log(requestBody);
     const allFieldsArePresent = isAvailable(
       requestBody,
@@ -363,6 +365,126 @@ export class AuthController {
       );
     }
   }
+
+  /********************************
+   * UPDATE USER
+   */
+  static async updateUser(req, res, next) {
+    const { body: requestBody } = req;
+
+    console.log("-------------- SAVE USER DETAIL -------------");
+    console.log(requestBody);
+    // const allFieldsArePresent = isAvailable(
+    //   requestBody,
+    //   Object.values(updateAuthRequiredFields)
+    // );
+
+    // if (!allFieldsArePresent) {
+    //   return next(
+    //     new AppError("Some fields are missing", STATUS_CODES.BAD_REQUEST)
+    //   );
+    // }
+
+    // const {
+    //   uid,
+    //   first_name,
+    //   last_name,
+    //   email,
+    //   selfie
+    // } = requestBody;
+
+    // const status = 1; // Submitted (pending)
+    const uid = req.params.id;
+    const param = requestBody;
+    try {
+      const updateResult = await AuthService.saveUserDetail(uid, param);
+
+      return sendResponse(
+        res,
+        STATUS_CODES.SUCCESSFULLY_CREATED,
+        "Submit data successfully",
+        {
+          user: updateResult
+        }
+      );
+    } catch (error) {
+      if (error.code === dbErrorCodes.ER_DUP_ENTRY) delete error.sql; // avoiding the sql query to prevent showcasing sensitive information in the response
+
+      return next(
+        new AppError(
+          error.code === dbErrorCodes.ER_DUP_ENTRY
+            ? "Username already exists"
+            : error.message || "Internal Server Error",
+          error.code === dbErrorCodes.ER_DUP_ENTRY
+            ? STATUS_CODES.BAD_REQUEST
+            : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+  /**
+   * @Auth geniusdev0813@gmail.com
+   * @Date 2023.10.23
+   * @Desc Update Password
+   */
+  static async updatePassword(req, res, next) {
+    const { body: requestBody } = req;
+
+    console.log("-------------- SAVE USER DETAIL -------------");
+    console.log(requestBody);
+    const allFieldsArePresent = isAvailable(
+      requestBody,
+      Object.values(updatePassRequiredFields)
+    );
+
+    if (!allFieldsArePresent) {
+      return next(
+        new AppError("Some fields are missing", STATUS_CODES.BAD_REQUEST)
+      );
+    }
+
+    const {
+      uid,
+      oldPass,
+      newPass,
+
+    } = requestBody;
+
+
+    try {
+      const updateResult = await AuthService.changePassword(uid,
+        oldPass,
+        newPass
+      );
+
+      return sendResponse(
+        res,
+        STATUS_CODES.SUCCESSFULLY_CREATED,
+        "Password is updated successfully!",
+        {
+          user: updateResult
+        }
+      );
+    } catch (error) {
+      if (error.code === dbErrorCodes.ER_DUP_ENTRY) delete error.sql; // avoiding the sql query to prevent showcasing sensitive information in the response
+
+      return next(
+        new AppError(
+          error.code === dbErrorCodes.ER_DUP_ENTRY
+            ? "Username already exists"
+            : error.message || "Internal Server Error",
+          error.code === dbErrorCodes.ER_DUP_ENTRY
+            ? STATUS_CODES.BAD_REQUEST
+            : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+          error.response || error
+        )
+      );
+    }
+  }
+
+
 
   /**
   * @Auth geniusdev0813@gmail.com

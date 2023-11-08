@@ -48,6 +48,21 @@ export const saveAuthDetailRequiredFields = {
   SELFIE: 'selfie'
 }
 
+export const updateAuthRequiredFields = {
+  UID: 'uid',
+  FIRSTNAME: 'first_name',
+  LASTNAME: 'last_name',
+  SELFIE: 'selfie',
+  EMAIL: 'email',
+}
+
+
+export const updatePassRequiredFields = {
+  UID: 'uid',
+  OLDPASS: 'oldPass',
+  NEWPASS: 'newPass',
+}
+
 // the mandatory fields during resend code
 export const resendCodeRequiredFields = {
   PHONE: 'phone'
@@ -75,6 +90,29 @@ export const saveTransactionFields = {
   AMOUNT: 'amount',
   SYMBOL: 'symbol',
   TX: 'tx',
+}
+
+export const sendReferralCodeFields = {
+  PHONE: 'phone',
+  CODE: 'code',
+  FROMPHONE: 'fromPhone',
+  FROMNAME: 'fromName',
+}
+
+export const addNewCardFields = {
+  USERID: 'userId',
+  CARDNUMBER: 'card_number',
+  EXPIREMONTH: 'expire_month',
+  EXPIREYEAR: 'expire_year',
+  CVV: 'cvv',
+}
+
+
+export const addNewBankFields = {
+  USERID: 'userId',
+  ACCNUM: 'account_number',
+  BANKNAME: 'bank_name',
+  ROUTINGNUMBER: 'routing_number',
 }
 
 // the mandatory fields to create a blog for a user
@@ -123,3 +161,13 @@ export const jwtExpiry = 1 * 60 * 60
 
 // attribute for the cookie to be created to save the jwt token
 export const cookieAttributeForJwtToken = 'jwt_token'
+
+
+export const USER_STATUS = {
+  DELETED: -1,
+  SUSPENDED: -2,
+  REJECTED: -3,
+  NEW_ACCOUNT: 0,
+  SUBMITTED: 1,
+  APPROVED: 2,
+}

@@ -19,6 +19,22 @@ export const appRoutes = app => {
     // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
     .post(AppController.saveTransaction);
 
+  app
+    .route('/app/sendReferralCode')
+    // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
+    .post(AppController.sendReferralCode);
+
+  app
+    .route('/app/addNewCard')
+    // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
+    .post(AppController.addNewCard);
+
+  app
+    .route('/app/addNewBank')
+    // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
+    .post(AppController.addNewBank);
+
+
 
   // app
   //   .route('/updateUserStatus/:id')

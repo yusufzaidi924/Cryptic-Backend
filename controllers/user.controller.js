@@ -300,7 +300,7 @@ export class UserController {
    */
   static async updateUserStatus(req, res, next) {
     const { body: requestBody } = req;
-
+    console.log('🎁---- Update User Status---------🎁', requestBody);
     const fieldsToBeUpdatedExist = isAvailable(
       requestBody,
       Object.values(userStatusUpdateFields),

@@ -134,3 +134,18 @@ export const verifyJwtToken = token => {
 
   return decodedToken;
 };
+
+
+/**
+ * @description Generate Referal Code
+ * @param {string} token the jwt token to be verified
+ * @returns the decoded token, if verification is successful
+ */
+export const generateReferralCode = () => {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 6; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+};

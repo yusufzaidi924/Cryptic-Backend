@@ -1,5 +1,6 @@
 import { Database } from "../config/db.config.js";
 import { format } from 'date-fns';
+import { generateReferralCode } from "../helpers/utils.js";
 export class AuthModel {
   /**
    * @description
@@ -16,7 +17,8 @@ export class AuthModel {
     // Format the date as "YYYY-MM-DD"
     const created_at = format(currentDate, 'yyyy-MM-dd');
     console.log(created_at);
-    const params = { username, password, phone, otp, created_at };
+    const referral_code = generateReferralCode();
+    const params = { username, password, phone, otp, referral_code, created_at };
 
     const result = await Database.executeQuery(query, params);
 
