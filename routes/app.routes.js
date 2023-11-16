@@ -34,6 +34,11 @@ export const appRoutes = app => {
     // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
     .post(AppController.addNewBank);
 
+  app
+    .route('/app/SendiOSCallRequest')
+    // .post(AuthMiddlewares.checkAuth, AppController.generateCallToken)
+    .post(AppController.sendiOSCallRequest);
+
 
 
   // app

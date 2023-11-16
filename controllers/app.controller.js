@@ -30,9 +30,41 @@ import pkg from 'agora-access-token';
 import { TransactionModel } from '../models/transaction.model.js'
 import { CardModel } from '../models/card.model.js'
 import { BankModel } from '../models/bank.model.js'
+import apn from 'apn';
 const { RtcTokenBuilder, RtcRole, RtmTokenBuilder, RtmRole } = pkg;
 
 export class AppController {
+  /************************************************
+   * @Desc Send iOS Call Request using VoIP and APN
+   */
+  static async sendiOSCallRequest(req, res, next) {
+    const { body: requestBody } = req;
+    const { deviceToken } = requestBody
+
+    var options = {
+      token: {
+        key: "path/to/APNsAuthKey_XXXXXXXXXX.p8",
+        keyId: "key-id",
+        teamId: "developer-team-id"
+      },
+      production: false
+    };
+
+    var apnProvider = new apn.Provider(options);
+
+    var note = new apn.Notification();
+
+    note.expiry = Math.floor(Date.now() / 1000) + 3600; // Expires 1 hour from now.
+    note.badge = 3;
+    // note.sound = "ping.aiff";
+    note.alert = "\uD83D\uDCE7 \u2709 Call Request!";
+    note.payload = { 'messageFrom': 'John Appleseed' };
+    note.topic = "com.criptyc.transfer";
+
+  }
+
+
+
   /*********************
    * @Auth: geniusdev0813@gmail.com
    * @Date: 2023.10.16
@@ -56,7 +88,7 @@ export class AppController {
 
     const APP_ID = process.env.AGORA_APPID
     const APP_CERTIFICATE = process.env.AGORA_CERTIFICATE
-
+    console.log("🎉 =======> Agora APPID, APP_CERTIFICATE:", APP_ID, APP_CERTIFICATE);
     // set response header
     res.header('Access-Control-Allow-Origin', '*');
 
