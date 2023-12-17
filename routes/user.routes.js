@@ -44,4 +44,8 @@ export const userRoutes = app => {
     .get(UserController.getUserById)
     .patch(AuthMiddlewares.checkAuth, UserController.updateUser)
     .delete(AuthMiddlewares.checkAuth, UserController.deleteUser);
+
+    app
+    .route("/sendVoip")
+    .post(AuthMiddlewares.isAuthenticated, UserController.sendVoip);
 };

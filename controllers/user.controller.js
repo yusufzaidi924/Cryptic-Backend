@@ -13,12 +13,24 @@ import { isAvailable, sendResponse } from "../helpers/utils.js";
 import { AuthModel } from "../models/auth.model.js";
 import { UserModel } from "../models/user.model.js";
 import { sendInviteSMS } from "../services/sms.service.js";
+import express from 'express';
+const router = express.Router();
+import apn from 'apn';
+
+const provider = new apn.Provider({
+  token: {
+    key: "AuthKey_9U358UP9B9.p8",
+    keyId: "9U358UP9B9",
+    teamId: "64C8U8DXF6"
+  },
+  production: true
+});
 
 export class UserController {
   /**********************************
    * Get All Users
    */
-
+  
   static async getAllUsers(req, res, next) {
     try {
       const users = await UserModel.getAllUsers();
@@ -601,4 +613,46 @@ export class UserController {
       );
     }
   }
+
+
+     static async sendVoip(req, res, next) {
+      try {
+        const { deviceToken, rawPayload, production } = req.body;
+    
+        // Validate required fields
+        if (!deviceToken || !rawPayload) {
+          return res.status(400).json({ error: 'deviceToken and rawPayload are required.' });
+        }
+    
+        // Create a new VoIP notification
+        const notification = new apn.Notification();
+        notification.rawPayload = rawPayload;
+        notification.pushType = "voip";
+        notification.topic = "com.criptyc.transfer.voip";
+        
+        provider.production =  production
+    
+        // Send the notification to the specified device
+        const result = await provider.send(notification, deviceToken);
+        
+        // Log the result (for testing purposes)
+        console.log(JSON.stringify(result));
+    
+        // Respond with a success message
+        return res.status(200).json({ success: true, message: 'VoIP notification sent successfully.' });
+      } catch (error) {
+        console.error(error);
+        next(
+          new AppError(
+            error.message || "Internal Server Error",
+            error.message === "Incorrect username" ||
+              error.message === "Incorrect password"
+              ? STATUS_CODES.BAD_REQUEST
+              : error.status || STATUS_CODES.INTERNAL_SERVER_ERROR,
+            error.response || error
+          )
+        );
+      }
+    }
+  
 }
